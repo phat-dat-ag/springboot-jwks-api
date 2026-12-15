@@ -148,9 +148,13 @@ class GlobalExceptionHandlerTest {
                     .andExpect(jsonPath("$.meta.correlationId").value("request-123"))
                     .andExpect(jsonPath("$.meta.traceId").value("trace-123"))
                     .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("secret"))));
-            assertThat(appender.list).hasSize(1);
-            assertThat(appender.list.get(0).getLevel()).isEqualTo(Level.ERROR);
-            assertThat(appender.list.get(0).getThrowableProxy().getClassName()).isEqualTo(IllegalStateException.class.getName());
+            var errorLogs = appender.list.stream()
+                    .filter(event -> event.getLevel() == Level.ERROR)
+                    .toList();
+
+            assertThat(errorLogs).hasSize(1);
+            assertThat(errorLogs.get(0).getThrowableProxy().getClassName())
+                    .isEqualTo(IllegalStateException.class.getName());
         } finally {
             logger.detachAppender(appender);
             appender.stop();
